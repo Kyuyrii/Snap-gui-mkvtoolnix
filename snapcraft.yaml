@@ -1,0 +1,56 @@
+name: gui-mkvtoolnix
+base: core24
+adopt-info: mkvtoolnix-gui
+platforms:
+  amd64:
+  arm64:
+summary: Matroska files creator and tools
+description: MKVToolNix is a set of tools to create, alter and inspect Matroska files under Linux, other Unices and Windows.
+grade: stable
+confinement: strict
+icon: mkvtoolnix-gui.svg
+
+apps:
+  gui-mkvtoolnix:
+    command: usr/bin/mkvtoolnix-gui
+    desktop: usr/share/applications/org.bunkus.mkvtoolnix-gui.desktop
+    common-id: org.bunkus.mkvtoolnix-gui
+    environment:
+      HOME: $SNAP_USER_COMMON
+      QT_QPA_PLATFORMTHEME: xdgdesktopportal
+    extensions: [kde-neon-6]
+    plugs:
+      - home
+      - removable-media
+      - mount-observe
+      - udisks2
+
+plugs:
+  shared-memory:
+    private: true
+
+package-repositories:
+  - type: apt
+    url: https://mkvtoolnix.download/ubuntu/
+    suites: [noble]
+    components: [main]
+    architectures: [amd64, arm64]
+    key-id: D9199745B0545F2E8197062B0F92290A445B9007
+
+parts:
+  mkvtoolnix-gui:
+    plugin: nil
+    stage-packages: [mkvtoolnix-gui, mkvtoolnix-gui]
+    override-stage: |
+      craftctl default
+      VERSION=$(zgrep -m 1 '^# Version ' "$CRAFT_PART_INSTALL/usr/share/doc/mkvtoolnix-gui/changelog.gz" | awk '{print $3}')
+      craftctl set version="$VERSION"
+    prime:
+      - usr/bin/mkv*
+      - usr/share/doc/mkvtoolnix*
+      - usr/share/applications
+      - usr/share/icons/hicolor/*/apps/mkv*
+      - usr/share/locale/*/LC_MESSAGES/mkv*
+      - usr/share/mkv*
+      - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libfmt.so*
+      - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libcmark.so*
